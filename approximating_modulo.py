@@ -43,7 +43,8 @@ def make_analytic_sequence(x, real, imag, n, N):
     
     for i in range(1, len(real)):
         out += 2*real[i][1] * np.cos(2*np.pi * x * real[i][0])
-        out += -2*imag[i-1][1] * np.sin(2*np.pi * x * imag[i-1][0])
+    for i in range(len(imag)):
+        out += -2*imag[i][1] * np.sin(2*np.pi * x * imag[i][0])
     
 
     return out
@@ -65,16 +66,21 @@ def approx_modulus():
         an_spec_real, an_spec_imag = make_analytic_spectrum(an_c_real, an_c_imag, N)
 
         
-        upsampling_rate = 10
+        upsampling_rate = 100
         
         w = np.fft.rfftfreq(N)
         x1 = np.arange(0, N)
         x2 = np.arange(0, upsampling_rate*N)/upsampling_rate
+        
+        analytic_sequence = make_analytic_sequence(x1, an_c_real, an_c_imag, n, N)
+        upsampled_analytic_sequence = make_analytic_sequence(x2, an_c_real, an_c_imag, n, upsampling_rate*N) 
+        print(np.max(upsampled_analytic_sequence[:2*N])/np.max(analytic_sequence))
+
         fig, ax = plt.subplots(3)
         ax[0].plot(w, an_spec_real)
         ax[1].plot(w, an_spec_imag)
-        ax[2].plot(make_analytic_sequence(x1, an_c_real, an_c_imag, n, N)[:3*n])
-        ax[2].plot(x2[:upsampling_rate*3*n], make_analytic_sequence(x2, an_c_real, an_c_imag, n, upsampling_rate*N)[:upsampling_rate*3*n])
+        ax[2].plot(analytic_sequence[:3*n])
+        ax[2].plot(x2[:upsampling_rate*3*n], upsampled_analytic_sequence[:upsampling_rate*3*n])
         plt.show()
 
 
